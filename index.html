@@ -144,6 +144,15 @@ canvas#roll{display:block;width:100%;height:236px;touch-action:pan-y}
 
 .help p:empty{display:none}
 .wheel{cursor:grab}
+.offline{display:inline-flex;align-self:flex-start;align-items:center;gap:7px;font-size:.86rem;color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:4px 12px;margin-top:-4px}
+.offline::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.offline.ok{color:var(--ok);border-color:rgba(134,192,127,.45)}
+.offline.ok::before{background:var(--ok)}
+#instalacion ol{margin:8px 0 6px;padding-left:1.3em;display:flex;flex-direction:column;gap:5px;font-size:.93rem}
+#instalacion details{border-top:1px solid var(--line);padding-top:8px}
+#instalacion summary{color:var(--ink);font-size:1rem}
+#kbRecState{font-variant-numeric:tabular-nums}
+#kbRecBtn.on+#kbRecState{color:var(--bad)}
 
 </style>
 </head>
@@ -157,6 +166,7 @@ canvas#roll{display:block;width:100%;height:236px;touch-action:pan-y}
     </div>
   </header>
   <div class="rule"></div>
+  <a class="offline" id="offStatus" href="#instalacion" hidden></a>
 
   <section aria-labelledby="h-diap">
     <h2 id="h-diap" aria-label="Diapasón">Diapaſón <small>La de 392 a 466 Hz</small></h2>
@@ -213,6 +223,26 @@ canvas#roll{display:block;width:100%;height:236px;touch-action:pan-y}
     </details>
   </section>
 
+  <section aria-labelledby="h-needle" id="needleSec">
+    <h2 id="h-needle">Aguja <small id="needleRef"></small></h2>
+    <div class="row">
+      <button class="btn" id="needleBtn" aria-pressed="false">Encender la aguja</button>
+      <span class="note" id="needleNote">Usa el micrófono y marca la desviación respecto al temperamento elegido.</span>
+    </div>
+    <div class="gauge" id="gauge" hidden>
+      <svg viewBox="0 0 300 150" role="img" aria-label="Aguja de afinación">
+        <path id="gArc" fill="none" stroke="#4a4136" stroke-width="2"/>
+        <path id="gOk" fill="none" stroke="#86c07f" stroke-width="5" stroke-linecap="round"/>
+        <g id="gTicks"></g>
+        <line id="gNeedle" x1="150" y1="140" x2="150" y2="22" stroke="#eadbc0" stroke-width="3" stroke-linecap="round" opacity=".25"/>
+        <circle cx="150" cy="140" r="7" fill="#c99a55"/>
+      </svg>
+      <div class="gn" id="gName">—</div>
+      <div class="gc" id="gCents">&nbsp;</div>
+      <div class="gh" id="gHz">&nbsp;</div>
+    </div>
+  </section>
+
   <section aria-labelledby="h-kb">
     <h2 id="h-kb">Teclado <small id="sndState">cargando sonidos…</small></h2>
     <div class="row">
@@ -239,29 +269,13 @@ canvas#roll{display:block;width:100%;height:236px;touch-action:pan-y}
     <div class="kb" id="kb" aria-label="Teclado de una octava"></div>
     <div class="sounding" id="sounding">Pulsa una tecla: queda sonando hasta que la vuelves a pulsar.</div>
     <div class="row">
+      <button class="btn rec" id="kbRecBtn" aria-pressed="false">● Grabar en el rollo</button>
+      <span class="note" id="kbRecState">Lo que toques queda como notas en la Transcripción.</span>
+    </div>
+    <div class="row">
       <button class="btn" id="silence">Silencio</button>
       <button class="btn on" id="latch" aria-pressed="true">Teclas fijas</button>
       <div class="grow row" style="flex-wrap:nowrap"><label class="lab" for="vol">Vol.</label><input type="range" id="vol" min="0" max="100" value="80"></div>
-    </div>
-  </section>
-
-  <section aria-labelledby="h-needle" id="needleSec">
-    <h2 id="h-needle">Aguja <small id="needleRef"></small></h2>
-    <div class="row">
-      <button class="btn" id="needleBtn" aria-pressed="false">Encender la aguja</button>
-      <span class="note" id="needleNote">Usa el micrófono y marca la desviación respecto al temperamento elegido.</span>
-    </div>
-    <div class="gauge" id="gauge" hidden>
-      <svg viewBox="0 0 300 150" role="img" aria-label="Aguja de afinación">
-        <path id="gArc" fill="none" stroke="#4a4136" stroke-width="2"/>
-        <path id="gOk" fill="none" stroke="#86c07f" stroke-width="5" stroke-linecap="round"/>
-        <g id="gTicks"></g>
-        <line id="gNeedle" x1="150" y1="140" x2="150" y2="22" stroke="#eadbc0" stroke-width="3" stroke-linecap="round" opacity=".25"/>
-        <circle cx="150" cy="140" r="7" fill="#c99a55"/>
-      </svg>
-      <div class="gn" id="gName">—</div>
-      <div class="gc" id="gCents">&nbsp;</div>
-      <div class="gh" id="gHz">&nbsp;</div>
     </div>
   </section>
 
@@ -282,18 +296,6 @@ canvas#roll{display:block;width:100%;height:236px;touch-action:pan-y}
     <div id="progRow" hidden><p class="note" id="progText">Analizando…</p><div class="bar"><i id="progBar"></i></div></div>
     <p class="note" id="trSummary" hidden></p>
 
-    <div class="rollbox">
-      <canvas id="roll" aria-label="Rollo de notas"></canvas>
-      <div class="empty" id="rollEmpty">Aquí aparecen las notas. Graba o sube una melodía de un solo instrumento o voz, abre un MIDI, o graba el teclado de arriba.</div>
-    </div>
-    <div class="row" style="justify-content:flex-end">
-      <button class="btn sm" id="zoomOut" aria-label="Alejar">−</button>
-      <button class="btn sm" id="zoomFit">Ver todo</button>
-      <button class="btn sm" id="zoomIn" aria-label="Acercar">+</button>
-    </div>
-    <div class="legend"><span><i style="background:#86c07f"></i>a ±5 cents</span><span><i style="background:#e2b54a"></i>a ±15</span><span><i style="background:#e27c5c"></i>más lejos</span><span><i style="background:#cdbf9f"></i>sin medición</span></div>
-    <p class="note">Arrastra el rollo para moverte por él; toca una nota para corregirla.</p>
-
     <div class="row">
       <button class="btn gold" id="playBtn" disabled>▶ Tocar</button>
       <button class="btn" id="stopBtn" disabled aria-label="Parar y volver al inicio">■</button>
@@ -304,7 +306,16 @@ canvas#roll{display:block;width:100%;height:236px;touch-action:pan-y}
       <input type="range" id="speed" min="0" max="100" value="77" aria-describedby="speedVal">
       <div class="chips" id="speedChips"></div>
     </div>
-
+    <div class="row">
+      <div class="legend grow"><span><i style="background:#86c07f"></i>a ±5 cents</span><span><i style="background:#e2b54a"></i>a ±15</span><span><i style="background:#e27c5c"></i>más lejos</span><span><i style="background:#cdbf9f"></i>sin medición</span></div>
+      <button class="btn sm" id="zoomOut" aria-label="Alejar">−</button>
+      <button class="btn sm" id="zoomFit">Ver todo</button>
+      <button class="btn sm" id="zoomIn" aria-label="Acercar">+</button>
+    </div>
+    <div class="rollbox">
+      <canvas id="roll" aria-label="Rollo de notas"></canvas>
+      <div class="empty" id="rollEmpty">Aquí aparecen las notas. Graba o sube una melodía de un solo instrumento o voz, abre un MIDI, o graba el teclado.</div>
+    </div>
     <div class="sel" id="selBox" hidden>
       <div class="info" id="selInfo"></div>
       <div class="row">
@@ -321,8 +332,8 @@ canvas#roll{display:block;width:100%;height:236px;touch-action:pan-y}
       </div>
     </div>
 
+    <p class="note">Arrastra el rollo para moverte por él; toca una nota para corregirla, o un espacio vacío para empezar desde ahí.</p>
     <div class="row">
-      <button class="btn rec" id="kbRecBtn" aria-pressed="false">● Grabar el teclado</button>
       <button class="btn" id="undoBtn" disabled>Deshacer</button>
       <button class="btn" id="clearBtn" disabled>Vaciar</button>
       <button class="btn" id="saveBtn" disabled>Guardar MIDI</button>
@@ -344,13 +355,53 @@ canvas#roll{display:block;width:100%;height:236px;touch-action:pan-y}
     </details>
   </section>
 
+  <section aria-labelledby="h-inst" id="instalacion">
+    <h2 id="h-inst" aria-label="Instalación">Inſtalación <small>funciona sin conexión</small></h2>
+    <p class="note" id="instWhere"></p>
+    <details data-os="ios">
+      <summary><b>iPhone y iPad</b></summary>
+      <ol>
+        <li>Abre la dirección en <b>Safari</b>.</li>
+        <li>Pulsa <b>Compartir</b> (el cuadrito con la flecha hacia arriba) y elige <b>Añadir a pantalla de inicio</b>. Si no aparece, desliza la lista hacia abajo.</li>
+        <li><b>Abre la app desde el icono nuevo, con internet,</b> y espera a que arriba diga «Lista para usarse sin conexión». La app del icono guarda su propia copia, aparte de Safari: lo que abras en Safari no cuenta.</li>
+        <li>Desde ahí funciona sin señal. Cuando pida el micrófono, pulsa <b>Permitir</b>; es normal que lo vuelva a pedir de vez en cuando.</li>
+      </ol>
+      <p class="note">Los temperamentos propios también quedan aparte: los que crees en Safari no aparecen en la app del icono. Si el iPhone se queda casi sin espacio, puede borrar la copia; basta con abrirla otra vez con internet. Si no suena, revisa el interruptor de silencio.</p>
+    </details>
+    <details data-os="android">
+      <summary><b>Android</b></summary>
+      <ol>
+        <li>Abre la dirección en <b>Chrome</b>.</li>
+        <li>Menú <b>⋮</b> → <b>Instalar app</b> (o <b>Añadir a pantalla de inicio</b>).</li>
+        <li>Ábrela una vez desde el icono, con internet, y espera a que diga «Lista para usarse sin conexión».</li>
+        <li>Cuando pida el micrófono, pulsa <b>Permitir</b>.</li>
+      </ol>
+    </details>
+    <details data-os="windows">
+      <summary><b>Windows</b></summary>
+      <ol>
+        <li>Abre la dirección en <b>Chrome</b> o <b>Edge</b>. También puedes usarla así, como página.</li>
+        <li>Para instalarla con su propio icono: en Chrome, pulsa el icono de pantalla con flecha a la derecha de la barra de direcciones y elige <b>Instalar</b>; en Edge, menú <b>…</b> → <b>Aplicaciones</b> → <b>Instalar este sitio como aplicación</b>.</li>
+        <li>Ábrela una vez con internet y espera a que diga «Lista para usarse sin conexión».</li>
+        <li>Cuando pida el micrófono, elige <b>Permitir</b>.</li>
+      </ol>
+    </details>
+    <details data-os="mac">
+      <summary><b>Mac</b></summary>
+      <ol>
+        <li>En <b>Safari</b>: menú <b>Archivo</b> → <b>Añadir al Dock</b>. En <b>Chrome</b>: icono de instalar en la barra de direcciones.</li>
+        <li>Ábrela una vez con internet y espera a que diga «Lista para usarse sin conexión».</li>
+        <li>Cuando pida el micrófono, elige <b>Permitir</b>.</li>
+      </ol>
+    </details>
+  </section>
+
   <section class="help" aria-labelledby="h-help">
     <h2 id="h-help" aria-label="Avisos">Aviſos</h2>
     <p><b>Para afinar contra un bordón:</b> elige diapasón y temperamento, pulsa una tecla y déjala sonar. Si cambias de temperamento con notas sonando, se reafinan al momento y puedes comparar.</p>
     <p><b>Teclas partidas:</b> en el pitagórico y los mesotónicos, cada tecla negra tiene dos mitades, como en los teclados con subsemitonos. Los acordes toman la nota que les corresponde (Mi mayor usa Sol♯; Fa menor, La♭). Los que piden una nota que no existe, como Mi♯ o Do♭, quedan rayados.</p>
     <p><b>Transcripción:</b> funciona con una sola voz o instrumento a la vez. El color de cada nota dice cuánto se apartó del temperamento elegido. Toca una nota del rollo para verla y corregirla.</p>
     <p><b>Si no suena en iPhone:</b> quita el modo silencio con el interruptor lateral. Con auriculares, la aguja no oye el bordón del propio teléfono.</p>
-    <p id="offlineNote"></p>
   </section>
 
   <p class="foot"><em aria-label="Ensamble Persei, de uso libre">Enſamble Perſei · de uſo libre</em><br>Sonidos del Órgano Persei: ataque real de los tubos y cuerpo estable resintetizado.</p>
@@ -1569,6 +1620,8 @@ function kbRecFrame() {
   K.raf = requestAnimationFrame(kbRecFrame);
   if (K.t0 == null) return;
   const t = recNow(); K.open.forEach(o => { o.t1 = t; }); P.pos = t;
+  const sec = Math.floor(t - K.base);
+  $('kbRecState').textContent = `● Grabando · ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} · ${notes.length - K.n0} notas`;
   let lo = V.lo, hi = V.hi; notes.forEach(n => { lo = Math.min(lo, n.midi - 2); hi = Math.max(hi, n.midi + 2); }); V.lo = lo; V.hi = hi;
   const w = cv.clientWidth - 34; if ((t - V.x0) * V.pps > w * 0.92) V.x0 = t - w * 0.5 / V.pps;
   drawRoll();
@@ -1579,14 +1632,16 @@ function kbRecStart() {
   if (V.pps < 40 || V.pps > 160) V.pps = 80;
   $('kbRecBtn').classList.add('on'); $('kbRecBtn').setAttribute('aria-pressed', 'true'); $('kbRecBtn').textContent = '■ Terminar';
   $('rollEmpty').hidden = true;
-  toast(notes.length ? 'Toca el teclado: lo nuevo se añade al final.' : 'Toca el teclado: el reloj arranca con la primera nota.');
+  K.n0 = notes.length;
+  $('kbRecState').textContent = notes.length ? 'Grabando: lo nuevo se añade al final. El reloj arranca con la primera nota.' : 'Grabando: el reloj arranca con la primera nota.';
   K.raf = requestAnimationFrame(kbRecFrame);
 }
 function kbRecStop() {
   if (!K.rec) return;
   silence(); K.open.forEach(o => { delete o.open; }); K.open.clear();
   K.rec = false; cancelAnimationFrame(K.raf);
-  $('kbRecBtn').classList.remove('on'); $('kbRecBtn').setAttribute('aria-pressed', 'false'); $('kbRecBtn').textContent = '● Grabar el teclado';
+  $('kbRecBtn').classList.remove('on'); $('kbRecBtn').setAttribute('aria-pressed', 'false'); $('kbRecBtn').textContent = '● Grabar en el rollo';
+  $('kbRecState').textContent = notes.length ? `Quedaron ${notes.length} notas en la Transcripción, más abajo.` : 'Lo que toques queda como notas en la Transcripción.';
   P.pos = 0; fitRoll(); rollChanged();
 }
 $('kbRecBtn').onclick = () => { if (K.rec) kbRecStop(); else kbRecStart(); };
@@ -1677,12 +1732,35 @@ setA4(S.a4, true); requestAnimationFrame(() => { wheelLock = Date.now() + 300; w
 $('vol').value = S.vol; setSpeed(S.speed); paintLoop(); paintSens(); $('sens').value = S.sens; $('minDur').value = S.minDur;
 $('latch').classList.toggle('on', S.latch); $('latch').setAttribute('aria-pressed', String(S.latch)); $('latch').textContent = S.latch ? 'Teclas fijas' : 'Teclas sueltas';
 refreshSounding(); rollChanged(); loadBank();
-const off = $('offlineNote');
-if (!framed && 'serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js').then(() => { off.textContent = 'Sin conexión: una vez abierta con internet, esta página queda guardada en el aparato y funciona sin señal. Añádela a la pantalla de inicio para tenerla a mano.'; }).catch(() => {});
-} else if (framed) {
-  off.textContent = 'Esta copia vive dentro de Claude: necesita conexión para abrirse y no puede usar el micrófono. La versión alojada en una página propia sí graba, enciende la aguja y funciona sin señal.';
-}
+const SITE = 'https://ensamble-persei.github.io/templador/';
+(function install() {
+  const ua = navigator.userAgent || '';
+  const os = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'ios'
+    : /Android/.test(ua) ? 'android' : /Windows/.test(ua) ? 'windows' : /Macintosh/.test(ua) ? 'mac' : '';
+  document.querySelectorAll('#instalacion details').forEach(d => { if (d.dataset.os === os) d.open = true; });
+  const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  const where = $('instWhere'), st = $('offStatus');
+  where.textContent = '';
+  if (framed) {
+    where.append('Esta copia vive dentro de Claude: no usa el micrófono ni se guarda para usarse sin señal. Para instalarla, abre ');
+    const a = document.createElement('a'); a.href = SITE; a.textContent = SITE; a.style.color = 'var(--gold2)'; where.append(a, '.');
+    return;
+  }
+  where.textContent = (standalone ? 'Ya la tienes instalada. ' : '') + 'Dirección para compartir: ' + SITE;
+  if (!('serviceWorker' in navigator) || !window.isSecureContext || !window.caches) return;
+  st.hidden = false; st.textContent = 'Guardándose para usarse sin conexión…';
+  const FILES = ['index.html', 'snd/flautado.wav', 'snd/lleno.wav'];
+  let tries = 0;
+  async function check() {
+    try {
+      const hits = await Promise.all(FILES.map(f => caches.match(new URL(f, location.href).href, { ignoreSearch: true })));
+      if (hits.every(Boolean)) { st.classList.add('ok'); st.textContent = 'Lista para usarse sin conexión'; return; }
+    } catch (e) { /* sigue intentando */ }
+    if (++tries < 90) setTimeout(check, 1500);
+    else st.textContent = 'No se pudo guardar para usarse sin conexión: ábrela otra vez con internet';
+  }
+  navigator.serviceWorker.register('sw.js').then(() => check()).catch(() => { st.textContent = 'Este navegador no deja guardarla para usarse sin conexión'; });
+})();
 })();
 
 </script>
