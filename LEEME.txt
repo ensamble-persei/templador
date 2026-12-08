@@ -1,0 +1,18 @@
+TEMPLADOR · Ensamble Persei · de uso libre
+
+Esta carpeta es la aplicación completa. Para que cualquiera la use desde su
+teléfono, con micrófono y sin conexión, hay que ponerla en un alojamiento web
+con https (por ejemplo GitHub Pages, que es gratuito):
+
+1. Sube TODO el contenido de esta carpeta, sin cambiar nombres ni estructura:
+   index.html, sw.js, manifest.webmanifest, los tres .png y la carpeta snd.
+2. Abre la dirección https que te dé el alojamiento.
+3. En el teléfono: menú del navegador > "Añadir a pantalla de inicio".
+   Tras abrirla una vez con internet, queda guardada y funciona sin señal.
+
+Abrir index.html directamente desde el disco no sirve para el micrófono ni
+para los sonidos del órgano: los navegadores lo bloquean fuera de https.
+
+Sonidos: Flautado 8' y Lleno (Flautado mayor 16', Flautado 8', Lleno y Lleno
+grave) del Órgano Persei, con el ataque real de los tubos y el cuerpo de la
+nota resintetizado para que quede fijo.
