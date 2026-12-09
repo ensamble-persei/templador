@@ -1,7 +1,7 @@
 {
- "name": "Templador",
- "short_name": "Templador",
- "description": "Afinador de temperamentos históricos del Ensamble Persei",
+ "name": "Afinador",
+ "short_name": "Afinador",
+ "description": "Afinador de claves, laúdes, guitarras y órganos, del Ensamble Persei",
  "lang": "es",
  "start_url": "./",
  "scope": "./",
